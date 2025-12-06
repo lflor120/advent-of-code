@@ -26,6 +26,12 @@ type OperationTest struct {
 	expected int
 }
 
+type FillZerosTest struct {
+	name string
+	slice, expected []string
+	size int
+}
+
 func TestTransposeMatrix(t *testing.T) {
 	cases := []MatrixTest{
 		{
@@ -111,6 +117,31 @@ func TestOperations(t *testing.T) {
 			result := operations[tc.operation](tc.slice)
 			if result != tc.expected {
 				log.Fatalf("Operations failed for test: %v\nExpected: %d Got %d\n",tc.name, tc.expected, result)
+			}
+		})
+	}
+}
+
+func TestFillZeros(t *testing.T) {
+	cases := []FillZerosTest{
+		{
+			name: "simple test",
+			slice: []string{"45", "350"},
+			expected: []string{"450", "350"},
+			size: 3,
+		},
+		{
+			name: "AoC test",
+			slice: []string{"64", "23", "314"},
+			expected: []string{"640", "230", "314"},
+			size: 3,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("Test case: %s", tc.name), func (t *testing.T) {
+			result := fillZeros(tc.slice, tc.size)
+			if !slices.Equal(result, tc.expected) {
+				log.Fatalf("Test: %s failed!\nExpected: %v\nGot: %v", tc.name, tc.expected, result )
 			}
 		})
 	}
