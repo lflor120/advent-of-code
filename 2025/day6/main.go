@@ -25,7 +25,6 @@ var operations = map[string]func([]int) int {
 		total := 1
 		for _, number := range slice {
 			total *= number
-
 		}
 		return total
 	},
@@ -41,7 +40,7 @@ func main() {
 	matrix := getStringMatrix(string(file))
 	transposedMatrix := getTransposeMatrix(matrix)
 	fmt.Println(transposedMatrix)
-	solutionOne := Calculate(transposedMatrix)
+	solutionOne := Calculate(transposedMatrix, false)
 	fmt.Printf("Solution one: %d\n", solutionOne)
 
 }
@@ -90,13 +89,41 @@ func getEquation(matrixRow []string) ([]int, string) {
 }
 
 // matrix should be transposed already
-func Calculate(matrix [][]string) int {
+func Calculate(matrix [][]string, part2 bool) int {
 	total := 0
 	for _, row := range matrix {
 		rowSlice, operation := getEquation(row)
+		if part2 {
+			rowSlice = getPodSlice(rowSlice)
+		}
 		result := operations[operation](rowSlice)
 		fmt.Printf("Current answer: %d\n", result)
 		total += result
 	}
 	return total
+}
+
+func getPodSlice(slice []int) []int {
+	// converts the regular slice of ints
+	// to the "Cephalopod" math format
+	// sliceStr := make([]string, 0)
+	// maxStrLen := 0
+	// for _, num := range slice {
+	// 	numStr := strconv.Itoa(num)
+	// 	maxStrLen = max(maxStrLen, len(numStr))
+	// }
+
+	// fill numbers with 0 whitespace so all nums are same length
+	// filledSlice := fillZeros(sliceStr, maxStrLen)
+	return []int{}
+}
+
+func fillZeros(slice []string, size int) []string {
+	filledSlice := make([]string, 0)
+	for _, str := range slice {
+		need := size - len(str)
+		filled := str + strings.Repeat("0", need)
+		filledSlice = append(filledSlice, filled)
+	}
+	return filledSlice
 }
