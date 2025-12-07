@@ -3,33 +3,45 @@ package main
 import (
 	"fmt"
 	"log"
+	"reflect"
 	"slices"
 	"testing"
-	"reflect"
 )
 
 type EquationTest struct {
-	slice []string
-	operation string
+	slice         []string
+	operation     string
 	expectedSlice []int
-	expectedOp string
+	expectedOp    string
 }
 
 type MatrixTest struct {
-	name string
+	name             string
 	matrix, expected [][]string
 }
 
 type OperationTest struct {
 	name, operation string
-	slice []int
-	expected int
+	slice           []int
+	expected        int
 }
 
 type FillZerosTest struct {
-	name string
+	name            string
 	slice, expected []string
-	size int
+	size            int
+}
+
+type FilledMatrixTest struct {
+	name     string
+	slice    []string
+	expected [][]string
+}
+
+type PodNumbersTest struct {
+	name     string
+	matrix   [][]string
+	expected []int
 }
 
 func TestTransposeMatrix(t *testing.T) {
@@ -73,14 +85,13 @@ func TestTransposeMatrix(t *testing.T) {
 
 }
 
-
 func TestGetEquation(t *testing.T) {
 	cases := []EquationTest{
 		{
-			slice: []string{"123", "45", "6", "*"}, 
-			operation: "*",
-			expectedSlice: []int{123,45,6},
-			expectedOp: "*",
+			slice:         []string{"123", "45", "6", "*"},
+			operation:     "*",
+			expectedSlice: []int{123, 45, 6},
+			expectedOp:    "*",
 		},
 	}
 	for _, tc := range cases {
@@ -100,48 +111,101 @@ func TestGetEquation(t *testing.T) {
 func TestOperations(t *testing.T) {
 	cases := []OperationTest{
 		{
-			name: "Aoc Example Multiply",
+			name:      "Aoc Example Multiply",
 			operation: "*",
-			slice: []int{123, 45, 6},
-			expected: 33210,
+			slice:     []int{123, 45, 6},
+			expected:  33210,
 		},
 		{
-			name: "Aoc Example Plus",
+			name:      "Aoc Example Plus",
 			operation: "+",
-			slice: []int{328, 64, 98},
-			expected: 490,
+			slice:     []int{328, 64, 98},
+			expected:  490,
 		},
 	}
 	for _, tc := range cases {
 		t.Run(fmt.Sprintf("Test case: %v", tc.name), func(t *testing.T) {
 			result := operations[tc.operation](tc.slice)
 			if result != tc.expected {
-				log.Fatalf("Operations failed for test: %v\nExpected: %d Got %d\n",tc.name, tc.expected, result)
+				log.Fatalf("Operations failed for test: %v\nExpected: %d Got %d\n", tc.name, tc.expected, result)
 			}
 		})
 	}
 }
 
-func TestFillZeros(t *testing.T) {
+func TestFillWhiteSpace(t *testing.T) {
 	cases := []FillZerosTest{
 		{
-			name: "simple test",
-			slice: []string{"45", "350"},
-			expected: []string{"450", "350"},
-			size: 3,
+			name:     "simple test",
+			slice:    []string{"45", "350"},
+			expected: []string{"45X", "350"},
+			size:     3,
 		},
 		{
-			name: "AoC test",
-			slice: []string{"64", "23", "314"},
-			expected: []string{"640", "230", "314"},
-			size: 3,
+			name:     "AoC test",
+			slice:    []string{"64", "23", "314"},
+			expected: []string{"64X", "23X", "314"},
+			size:     3,
 		},
 	}
 	for _, tc := range cases {
-		t.Run(fmt.Sprintf("Test case: %s", tc.name), func (t *testing.T) {
-			result := fillZeros(tc.slice, tc.size)
+		t.Run(fmt.Sprintf("Test case: %s", tc.name), func(t *testing.T) {
+			result := fillWhiteSpace(tc.slice, tc.size)
 			if !slices.Equal(result, tc.expected) {
-				log.Fatalf("Test: %s failed!\nExpected: %v\nGot: %v", tc.name, tc.expected, result )
+				log.Fatalf("Test: %s failed!\nExpected: %v\nGot: %v", tc.name, tc.expected, result)
+			}
+		})
+	}
+}
+
+func TestFilledMatrix(t *testing.T) {
+	cases := []FilledMatrixTest{
+		{
+			name:  "simple",
+			slice: []string{"450", "350"},
+			expected: [][]string{
+				{"4", "5", "0"},
+				{"3", "5", "0"},
+			},
+		},
+		{
+			name:  "AoC test",
+			slice: []string{"640", "230", "314"},
+			expected: [][]string{
+				{"6", "4", "0"},
+				{"2", "3", "0"},
+				{"3", "1", "4"},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("Test case: %v", tc.name), func(t *testing.T) {
+			result := convertArraytoMatrix(tc.slice)
+			if !reflect.DeepEqual(result, tc.expected) {
+				log.Fatalf("Test case: %s failed!\n", tc.name)
+			}
+		})
+	}
+}
+
+func TestGetPodSlice(t *testing.T) {
+	cases := []PodNumbersTest{
+		{
+			name: "AoC example",
+			matrix: [][]string{
+				{"6", "4", "0"},
+				{"2", "3", "0"},
+				{"3", "1", "4"},
+			},
+			expected: []int{4, 431, 623},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("Test case: %s", tc.name), func(t *testing.T) {
+			result := getPodMatrixNumbers(tc.matrix)
+			slices.Sort(result)
+			if !slices.Equal(result, tc.expected) {
+				log.Fatalf("Test case: %s failed!\nExpected: %v\nGot: %v", tc.name, tc.expected, result)
 			}
 		})
 	}
