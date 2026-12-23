@@ -33,3 +33,6 @@ go.work.sum
 
 # cargo
 target/
+
+# advent of code input
+input.txt
